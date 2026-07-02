@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,16 +19,17 @@ import java.util.stream.Collectors;
 public class ReviewService {
     
     private final ReviewRepository reviewRepository;
-    private final DestinationServiceClient destinationServiceClient;
     
     @Transactional
     public ReviewResponseDTO createReview(ReviewRequestDTO request, User user) {
         log.info("Creating review for user {} and destination {}", user.getId(), request.getDestinationId());
         
-        // Validate destination exists
-        Destination destination = destinationServiceClient.getDestinationById(request.getDestinationId());
         
-        // Create review
+        Destination destination = new Destination();
+        destination.setId(request.getDestinationId());
+        destination.setName("Destino de prueba");
+        destination.setLocation("Ubicación de prueba");
+        
         Review review = new Review();
         review.setUserId(user.getId());
         review.setDestinationId(request.getDestinationId());
@@ -45,8 +45,6 @@ public class ReviewService {
     public List<ReviewResponseDTO> getReviewsByDestination(Long destinationId) {
         log.info("Fetching reviews for destination: {}", destinationId);
         
-        // Verify destination exists
-        destinationServiceClient.getDestinationById(destinationId);
         
         List<Review> reviews = reviewRepository.findByDestinationId(destinationId);
         return reviews.stream()
@@ -79,13 +77,14 @@ public class ReviewService {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Review not found with ID: " + id));
         
-        // Verify ownership
         if (!review.getUserId().equals(user.getId())) {
             throw new RuntimeException("You are not authorized to update this review");
         }
         
-        // Verify destination exists
-        Destination destination = destinationServiceClient.getDestinationById(request.getDestinationId());
+        Destination destination = new Destination();
+        destination.setId(request.getDestinationId());
+        destination.setName("Destino de prueba");
+        destination.setLocation("Ubicación de prueba");
         
         review.setDestinationId(request.getDestinationId());
         review.setRating(request.getRating());
@@ -104,7 +103,6 @@ public class ReviewService {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Review not found with ID: " + id));
         
-        // Verify ownership
         if (!review.getUserId().equals(user.getId())) {
             throw new RuntimeException("You are not authorized to delete this review");
         }

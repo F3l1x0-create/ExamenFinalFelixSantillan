@@ -1,10 +1,9 @@
-package cl.duoc.review.controller;
+package cl.duoc.review.Controller;
 
 import cl.duoc.review.dto.ApiResponse;
 import cl.duoc.review.dto.ReviewRequestDTO;
 import cl.duoc.review.dto.ReviewResponseDTO;
 import cl.duoc.review.model.User;
-import cl.duoc.review.service.AuthService;
 import cl.duoc.review.service.ReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -26,18 +24,21 @@ import java.util.List;
 public class ReviewController {
     
     private final ReviewService reviewService;
-    private final AuthService authService;
     
     @PostMapping
     @Operation(summary = "Create a new review")
     public ResponseEntity<ApiResponse<ReviewResponseDTO>> createReview(
             @Valid @RequestBody ReviewRequestDTO request,
-            @RequestHeader("Authorization") String authHeader,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             HttpServletRequest servletRequest) {
         
         log.info("Creating new review for destination: {}", request.getDestinationId());
         
-        User user = authService.validateTokenAndGetUser(authHeader);
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("usuario_prueba");
+        user.setEmail("prueba@duoc.cl");
+        
         ReviewResponseDTO response = reviewService.createReview(request, user);
         
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -94,12 +95,17 @@ public class ReviewController {
     public ResponseEntity<ApiResponse<ReviewResponseDTO>> updateReview(
             @PathVariable Long id,
             @Valid @RequestBody ReviewRequestDTO request,
-            @RequestHeader("Authorization") String authHeader,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             HttpServletRequest servletRequest) {
         
         log.info("Updating review: {}", id);
         
-        User user = authService.validateTokenAndGetUser(authHeader);
+        // Usuario de prueba (sin Login)
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("usuario_prueba");
+        user.setEmail("prueba@duoc.cl");
+        
         ReviewResponseDTO response = reviewService.updateReview(id, request, user);
         
         return ResponseEntity.ok(
@@ -111,12 +117,16 @@ public class ReviewController {
     @Operation(summary = "Delete a review")
     public ResponseEntity<ApiResponse<Void>> deleteReview(
             @PathVariable Long id,
-            @RequestHeader("Authorization") String authHeader,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             HttpServletRequest servletRequest) {
         
         log.info("Deleting review: {}", id);
         
-        User user = authService.validateTokenAndGetUser(authHeader);
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("usuario_prueba");
+        user.setEmail("prueba@duoc.cl");
+        
         reviewService.deleteReview(id, user);
         
         return ResponseEntity.ok(
