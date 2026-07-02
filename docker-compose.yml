@@ -1,0 +1,38 @@
+  mysql_review:
+    image: mysql:8.0
+    container_name: mysql_review
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: review
+      MYSQL_USER: examen
+      MYSQL_PASSWORD: examen123
+    ports:
+      - "3313:3306"
+    volumes:
+      - mysql_review_data:/var/lib/mysql
+      - mysql_review_data:
+
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  review-service:
+    build:
+      context: ./review
+      dockerfile: Dockerfile
+    container_name: review-service
+    ports:
+      - "9003:9003"
+    depends_on:
+      mysql_review:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql_review:3306/review?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: examen
+      SPRING_DATASOURCE_PASSWORD: examen123
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    networks:
+      - microservices-network
